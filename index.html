@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>After Effectsプロジェクト 解説ガイド</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f3f4f6;
+            color: #374151;
+        }
+        h1, h2, h3 { font-weight: 700; }
+        .card {
+            background-color: white;
+            border: 1px solid #e5e7eb;
+            border-radius: 0.75rem;
+            box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+            transition: all 0.3s ease-in-out;
+        }
+        .card:hover {
+            box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+            transform: translateY(-4px);
+        }
+        .icon {
+            width: 20px;
+            height: 20px;
+            stroke-width: 2px;
+        }
+        .status-attacker { color: #ef4444; }
+        .status-blocker { color: #3b82f6; }
+        .status-healer { color: #22c55e; }
+        .status-crazy { color: #a855f7; }
+        .tag {
+            display: inline-block;
+            padding: 0.25rem 0.75rem;
+            border-radius: 9999px;
+            font-weight: 600;
+            font-size: 0.875rem;
+        }
+        .tag-gray { background-color: #e5e7eb; color: #4b5563; }
+        .tag-blue { background-color: #dbeafe; color: #2563eb; }
+        .tag-yellow { background-color: #fef9c3; color: #a16207; }
+        .highlight {
+            background-color: #fef08a;
+            padding: 0.125rem 0.375rem;
+            border-radius: 0.25rem;
+            font-weight: 600;
+            color: #713f12;
+        }
+        .accordion-content {
+            transition: max-height 0.3s ease-in-out;
+        }
+        .code-container {
+            position: relative;
+        }
+        .copy-button {
+            position: absolute;
+            top: 50%;
+            right: 1rem;
+            transform: translateY(-50%);
+            opacity: 0;
+            transition: opacity 0.2s ease-in-out;
+        }
+        .code-container:hover .copy-button {
+            opacity: 1;
+        }
+    </style>
+</head>
+<body class="p-4 md:p-8">
+
+    <div class="container mx-auto max-w-4xl space-y-8">
+
+        <header class="text-center">
+            <h1 class="text-4xl font-bold text-gray-800 mb-2">After Effectsプロジェクト 解説ガイド</h1>
+            <p class="text-lg text-gray-600">いたずらバチのアニメーションパターンの作成と書き出し手順</p>
+        </header>
+
+        <section class="card p-6">
+            <h2 class="text-2xl font-bold mb-4">プロジェクト概要</h2>
+            <p>このプロジェクトは、After Effectsを使用して「いたずらをするハチ」を「体験者の描いたハチ」が阻止するアニメーションパターンを作成するためのテンプレートです。このガイドでは、プロジェクトの基本的なフォルダ構成、アニメーション作成の共通ルール、そして最終的な書き出し手順について詳しく解説します。</p>
+        </section>
+
+        <section class="card p-6">
+            <h2 class="text-2xl font-bold mb-4">フォルダ構成</h2>
+            <p class="mb-4">プロジェクトパネルは、アセットを管理しやすくするために以下のフォルダに分かれています。</p>
+            <ul class="list-disc list-inside space-y-2">
+                <li><i data-lucide="folder" class="icon inline-block -mt-1 mr-2 text-yellow-500"></i><strong>背景:</strong> アニメーションの背景となるマップ画像が含まれます。</li>
+                <li><i data-lucide="folder-x" class="icon inline-block -mt-1 mr-2 text-gray-500"></i><strong class="highlight">無視していいフォルダ:</strong> プロジェクト内で使用されている素材の元データです。削除するとエラーの原因になるため、触らないでください。</li>
+                <li><i data-lucide="folder" class="icon inline-block -mt-1 mr-2 text-blue-500"></i><strong>シャッター用:</strong> アニメーション冒頭のシャッター開閉演出に関連するコンポジションが含まれます。</li>
+                <li><i data-lucide="folder" class="icon inline-block -mt-1 mr-2 text-purple-500"></i><strong>4分割用アニメーション:</strong> 4分割画面の際に使用するアニメーションのコンポジションです。</li>
+                <li><i data-lucide="folder-cog" class="icon inline-block -mt-1 mr-2 text-green-500"></i><strong>2分割用（メイン作業フォルダ）:</strong> このガイドで主に作業する、各アニメーションパターン（Attacker, Blockerなど）のコンポジションが格納されています。</li>
+            </ul>
+        </section>
+
+        <section class="card p-6">
+            <h2 class="text-2xl font-bold mb-4">アニメーションパターンの作成</h2>
+            <p class="mb-4">各アニメーションパターンは、以下のルールに従って作成します。ヘッダーをクリックして詳細を確認してください。</p>
+            <div class="space-y-4">
+                <div class="border border-gray-200 rounded-lg">
+                    <button class="accordion-header w-full flex justify-between items-center p-4 text-left">
+                        <div class="flex items-center space-x-3">
+                            <i data-lucide="shield" class="icon text-blue-500"></i>
+                            <span class="text-lg font-semibold">ブロッカー (Blocker)</span>
+                            <span class="tag tag-blue">作成例あり</span>
+                        </div>
+                        <i data-lucide="chevron-down" class="toggle-icon icon transition-transform"></i>
+                    </button>
+                    <div class="accordion-content hidden overflow-hidden">
+                        <div class="p-4 border-t border-gray-200">
+                            <p>いたずらバチの攻撃をブロックして防ぐパターンです。動画の例では、以下の2段階のアニメーションで構成されています。</p>
+                            <ol class="list-decimal list-inside mt-2 space-y-1">
+                                <li>いたずらバチが人に近づいた際、体験者バチが体当たりでブロックします。</li>
+                                <li>ブロックされたいたずらバチが逆上してビームを放ちますが、体験者バチがそれを跳ね返して撃退します。</li>
+                            </ol>
+                            <p class="mt-2 text-sm text-gray-600">このように、<span class="highlight">2〜3段階の展開</span>を持たせると、より面白いアニメーションになります。</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="border border-gray-200 rounded-lg">
+                    <button class="accordion-header w-full flex justify-between items-center p-4 text-left">
+                        <div class="flex items-center space-x-3">
+                            <i data-lucide="sword" class="icon text-red-500"></i>
+                            <span class="text-lg font-semibold">アタッカー (Attacker)</span>
+                             <span class="tag tag-gray">作成対象</span>
+                        </div>
+                        <i data-lucide="chevron-down" class="toggle-icon icon transition-transform"></i>
+                    </button>
+                    <div class="accordion-content hidden overflow-hidden">
+                       <div class="p-4 border-t border-gray-200">
+                           <p>いたずらバチを積極的に攻撃して撃退するパターンを作成します。</p>
+                       </div>
+                    </div>
+                </div>
+                 <div class="border border-gray-200 rounded-lg">
+                    <button class="accordion-header w-full flex justify-between items-center p-4 text-left">
+                        <div class="flex items-center space-x-3">
+                            <i data-lucide="heart-pulse" class="icon text-green-500"></i>
+                            <span class="text-lg font-semibold">ヒーラー (Healer)</span>
+                             <span class="tag tag-gray">作成対象</span>
+                        </div>
+                        <i data-lucide="chevron-down" class="toggle-icon icon transition-transform"></i>
+                    </button>
+                    <div class="accordion-content hidden overflow-hidden">
+                       <div class="p-4 border-t border-gray-200">
+                           <p>いたずらされそうになった人を回復させたり、守ったりするパターンを作成します。</p>
+                       </div>
+                    </div>
+                </div>
+                 <div class="border border-gray-200 rounded-lg">
+                    <button class="accordion-header w-full flex justify-between items-center p-4 text-left">
+                        <div class="flex items-center space-x-3">
+                            <i data-lucide="swirl" class="icon text-purple-500"></i>
+                            <span class="text-lg font-semibold">クレイジー (Crazy)</span>
+                             <span class="tag tag-gray">作成対象</span>
+                        </div>
+                        <i data-lucide="chevron-down" class="toggle-icon icon transition-transform"></i>
+                    </button>
+                    <div class="accordion-content hidden overflow-hidden">
+                       <div class="p-4 border-t border-gray-200">
+                           <p>予測不能な面白い動きでいたずらバチを撃退、または困惑させるパターンを作成します。</p>
+                       </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+        <section class="card p-6">
+            <h2 class="text-2xl font-bold mb-4">共通ルール</h2>
+            <p class="mb-4">すべてのアニメーションパターンで、以下のルールを共通で適用してください。</p>
+            <ul class="space-y-3">
+                <li class="flex items-start">
+                    <i data-lucide="move-up-right" class="icon text-gray-700 mt-1 mr-3 flex-shrink-0"></i>
+                    <div>
+                        <strong>キャラクターの退場経路:</strong> 阻止に成功した後、いたずらバチは<span class="highlight">画面の上、下、左、右のいずれかの端</span>から退場させてください。2分割画面の境界（画面中央側）に向かって消えると不自然になるためです。
+                    </div>
+                </li>
+                <li class="flex items-start">
+                    <i data-lucide="message-square-heart" class="icon text-gray-700 mt-1 mr-3 flex-shrink-0"></i>
+                    <div>
+                        <strong>感謝テキストの表示:</strong> アニメーションの最後に、助けられた人が感謝を示すテキスト（例：「ありがとう！」）をフワッと表示させてください。
+                    </div>
+                </li>
+                 <li class="flex items-start">
+                    <i data-lucide="person-standing" class="icon text-gray-700 mt-1 mr-3 flex-shrink-0"></i>
+                    <div>
+                        <strong>人のアニメーション:</strong> ターゲットとなる人の歩行アニメーションは、基本的に既存のものを流用して問題ありません。
+                    </div>
+                </li>
+            </ul>
+        </section>
+
+        <section class="card p-6">
+            <h2 class="text-2xl font-bold mb-4">書き出し（レンダリング）手順</h2>
+            <p class="mb-4">アニメーションが完成したら、以下の手順で透過PNGシーケンスとして書き出します。</p>
+            <ol class="list-decimal list-inside space-y-4">
+                <li>
+                    <strong>レイヤーの非表示化:</strong>
+                    最終的な出力にはキャラクターのアニメーションのみが必要です。以下のレイヤーを非表示にしてください。
+                    <ul class="list-disc list-inside ml-6 mt-2 text-gray-700">
+                        <li>背景レイヤー</li>
+                        <li>シャッター関連のレイヤー（紫色のレイヤー）</li>
+                        <li>「製造完了」ウィンドウのレイヤー</li>
+                        <li>体験者ハチのサンプル画像（グレーのハチ）</li>
+                    </ul>
+                </li>
+                <li>
+                    <strong>作業範囲の設定:</strong>
+                    タイムライン上で、アニメーションが開始する直前から、すべてのキャラクターとテキストが画面から消える直後までを<span class="highlight">ワークエリア</span>として設定します。
+                </li>
+                 <li>
+                    <strong>レンダーキューに追加:</strong>
+                    メニューから「コンポジション」→「レンダーキューに追加」を選択します。
+                </li>
+                <li>
+                    <strong>出力モジュールの設定:</strong>
+                    レンダーキューで「出力モジュール」のテキストをクリックし、設定ウィンドウを開きます。
+                    <ul class="list-disc list-inside ml-6 mt-2 text-gray-700">
+                        <li>形式: <code class="tag tag-yellow">PNG シーケンス</code></li>
+                        <li>ビデオ出力 → チャンネル: <code class="tag tag-yellow">RGB + アルファ</code></li>
+                    </ul>
+                    これにより、背景が透過された連番画像が生成されます。
+                </li>
+                <li>
+                    <strong>ファイル名の設定:</strong>
+                    「出力先」をクリックし、保存場所とファイル名を指定します。ファイル名は以下の命名規則に従ってください。<span class="highlight">日本語は使用せず、すべてアルファベットで記述してください。</span>
+                    <div class="code-container bg-gray-900 text-white rounded-md my-2">
+                        <pre class="p-4 overflow-x-auto"><code id="filename-code">2bunatsu_[pattern_name]_right</code></pre>
+                        <button class="copy-button bg-gray-700 text-gray-300 p-2 rounded-md hover:bg-gray-600" data-code-id="filename-code">
+                            <i data-lucide="copy" class="icon"></i>
+                        </button>
+                    </div>
+                    <p class="text-sm text-gray-600">例: <code>2bunatsu_blocker_right</code>, <code>2bunatsu_attacker_right</code></p>
+                </li>
+                 <li>
+                    <strong>レンダリング開始:</strong>
+                    すべての設定が完了したら、レンダーキューの右上にある「レンダリング」ボタンをクリックして書き出しを開始します。
+                </li>
+            </ol>
+        </section>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            lucide.createIcons();
+
+            // Accordion Logic
+            const accordionHeaders = document.querySelectorAll('.accordion-header');
+            accordionHeaders.forEach(header => {
+                header.addEventListener('click', () => {
+                    const content = header.nextElementSibling;
+                    const icon = header.querySelector('.toggle-icon');
+                    
+                    content.classList.toggle('hidden');
+                    icon.classList.toggle('rotate-180');
+                });
+            });
+
+            // Copy Button Logic
+            const copyButtons = document.querySelectorAll('.copy-button');
+            copyButtons.forEach(button => {
+                button.addEventListener('click', () => {
+                    const codeId = button.dataset.codeId;
+                    const codeElement = document.getElementById(codeId);
+                    if (codeElement) {
+                        const textToCopy = codeElement.textContent;
+                        navigator.clipboard.writeText(textToCopy).then(() => {
+                            const originalIcon = button.innerHTML;
+                            button.innerHTML = '<i data-lucide="check" class="icon text-green-400"></i>';
+                            lucide.createIcons();
+                            
+                            setTimeout(() => {
+                                button.innerHTML = originalIcon;
+                                lucide.createIcons();
+                            }, 2000);
+                        }).catch(err => {
+                            console.error('Failed to copy text: ', err);
+                        });
+                    }
+                });
+            });
+        });
+    </script>
+
+</body>
+</html>
